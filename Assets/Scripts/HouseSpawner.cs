@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 public class HouseSpawner : MonoBehaviour
 {
@@ -10,10 +9,6 @@ public class HouseSpawner : MonoBehaviour
     [SerializeField] private float spawnInterval = 3.0f; // 生成間隔距離
     private Transform lastSpawned;
     private Transform houseParent;
-    [Header("房子初始化")]
-    [SerializeField] private float destroyPosX = -12.0f;
-    [Tooltip("GameManager 管理全域捲動速度，在這裡可以微調房子的移動速度")]
-    [SerializeField] private float speedMultiplier = 1.0f;
 
     void Start()
     {
@@ -40,9 +35,5 @@ public class HouseSpawner : MonoBehaviour
         GameObject prefabToSpawn = Random.value < 0.5f ? goodHousePrefab : badHousePrefab;
         GameObject newHouse = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity, houseParent);
         lastSpawned = newHouse.transform;
-
-        // 為生成的房子進行初始化
-        float speed = GameManager.Instance.CurrentScrollSpeed() * speedMultiplier;
-        newHouse.GetComponent<House>().Init(destroyPosX, speed);
     }
 }
