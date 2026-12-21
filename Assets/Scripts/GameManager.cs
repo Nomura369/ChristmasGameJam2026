@@ -2,12 +2,13 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
     // 整個遊戲的控制管理
     public static GameManager Instance { get; private set; } // Singleton
-    public static event Action<int> OnGameOver; // 遊戲結束事件（參數：分數）
+    public static event Action OnGameOver; // 遊戲結束事件（參數：分數）
     
     private string currentSceneName;
 
@@ -21,12 +22,13 @@ public class GameManager : MonoBehaviour
     private int currentScore; // 當前分數
     private float currentSpeedMultiplier; // 當前捲動速度倍率
     private bool isGameActive; // 遊戲是否正在進行中
+    public int CurrentScore() => currentScore;
     public bool IsGameActive() => isGameActive;
     public float CurrentScrollSpeed() => baseScrollSpeed * currentSpeedMultiplier;
 
     [Header("主遊戲 - UI 參照")]
-    [SerializeField] private Text timerText;
-    [SerializeField] private Text scoreText;
+    private TextMeshProUGUI timerText;
+    private TextMeshProUGUI scoreText;
     // TODO：改用事件處理 Game Over 畫面
     // public GameObject gameOverPanel;
     // public Text finalScoreText;
@@ -94,25 +96,19 @@ public class GameManager : MonoBehaviour
     /// </summary>
     private void StartGame()
     {
+        if (isGameActive) return;
+
         isGameActive = true;
         timeRemaining = gameDuration;
         currentScore = 0;
         currentSpeedMultiplier = 1.0f;
+        timerText = GameObject.Find("TimerText").GetComponent<TextMeshProUGUI>();
+        scoreText = GameObject.Find("ScoreText").GetComponent<TextMeshProUGUI>();
 
         UpdateStatusUI();
 
         // TODO：是否需要加倒數動畫
     }
-
-    /// <summary>
-    /// 根據禮物是否成功投進正確的煙囪，加減分數
-    /// </summary>
-    // public void AddScore(int points)
-    // {
-    //     if (!isGameActive) return;
-    //     currentScore += points;
-    //     UpdateStatusUI();
-    // }
 
     /// <summary>
     /// 禮物投擲失敗，觸發鏡頭震動
@@ -131,7 +127,7 @@ public class GameManager : MonoBehaviour
     private void UpdateStatusUI()
     {
         timerText.text = $"{timeRemaining:F1}s"; // 小數點後 1 位
-        scoreText.text = $"Scores: {currentScore}";
+        scoreText.SetText("Scores: {0}", currentScore);
     }
 
     /// <summary>
@@ -140,6 +136,17 @@ public class GameManager : MonoBehaviour
     private void EndGame()
     {
         isGameActive = false;
-        OnGameOver?.Invoke(currentScore);
+        OnGameOver?.Invoke();
+    }
+
+    /// <summary>
+    /// 根據禮物是否成功投進正確的煙囪，決定是否加分
+    /// </summary>
+    /// <param name="points"></param>
+    public void AddScore(int points = 1)
+    {
+        if (!isGameActive) return;
+        currentScore += points;
+        UpdateStatusUI();
     }
 }

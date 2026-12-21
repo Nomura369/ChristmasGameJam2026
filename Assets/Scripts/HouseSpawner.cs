@@ -20,7 +20,7 @@ public class HouseSpawner : MonoBehaviour
         if (GameManager.Instance == null || !GameManager.Instance.IsGameActive()) return;
 
         // 當上一個生成的房子已經向左移動超過間隔距離，就生成下一個
-        if (lastSpawned == null || transform.position.x - lastSpawned.position.x >= spawnInterval)
+        if (lastSpawned == null || spawnPosition.x - lastSpawned.position.x >= spawnInterval)
         {
             SpawnHouse();
         }

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System;
 
+[RequireComponent(typeof(Button))]
 public class StartButton : MonoBehaviour
 {
     private Button startButton;
